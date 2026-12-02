@@ -154,7 +154,7 @@ fun InicioContent(
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Encabezado()
+            Encabezado(nombreUsuario = state.nombreUsuario)
 
             TarjetaVehiculo(
                 vehiculo = state.vehiculo,
@@ -183,8 +183,13 @@ fun InicioContent(
 // ---------------------------------------------------------------- Encabezado
 
 @Composable
-private fun Encabezado() {
+private fun Encabezado(nombreUsuario: String) {
     Column {
+        Text(
+            text = "Hola, $nombreUsuario",
+            style = MaterialTheme.typography.bodySmall,
+            color = TintaSuave
+        )
         Text(
             text = "Tu vehículo",
             style = MaterialTheme.typography.headlineSmall,

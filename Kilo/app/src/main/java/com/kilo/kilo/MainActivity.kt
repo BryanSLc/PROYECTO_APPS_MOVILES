@@ -1,4 +1,4 @@
-    package com.kilo.kilo
+package com.kilo.kilo
 
 import android.Manifest
 import android.os.Bundle

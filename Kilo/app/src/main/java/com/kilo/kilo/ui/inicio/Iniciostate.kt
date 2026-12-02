@@ -16,6 +16,7 @@ data class ResumenEstado(
 )
 
 data class InicioState(
+    val nombreUsuario: String = "Andrea",
     // Los valores por defecto solo sirven para el @Preview; en la app salen del repositorio
     val vehiculo: VehiculoResumen = VehiculoResumen(
         nombre = "Mazda 3 2019",

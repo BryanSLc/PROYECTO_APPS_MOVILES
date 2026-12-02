@@ -1,4 +1,3 @@
-
 package com.kilo.kilo.ui.splash
 
 import androidx.compose.animation.core.animateFloatAsState
