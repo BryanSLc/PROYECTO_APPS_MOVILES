@@ -408,4 +408,4 @@ private fun InicioPantallaPreview() {
             onPestanaClick = {}
         )
     }
-}
+}
