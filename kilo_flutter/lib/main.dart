@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'core/storage/sesion_segura.dart';
 import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
@@ -13,9 +15,16 @@ Future<void> main() async {
     return;
   }
 
+  // La sesión (JWT) se guarda cifrada con flutter_secure_storage, nunca en
+  // shared_preferences. Supabase la restaura sola al abrir la app.
+  const almacen = FlutterSecureStorage();
   await Supabase.initialize(
     url: Env.supabaseUrl,
     publishableKey: Env.supabaseKey,
+    authOptions: const FlutterAuthClientOptions(
+      localStorage: SesionSeguraStorage(almacen),
+      pkceAsyncStorage: PkceSeguroStorage(almacen),
+    ),
   );
 
   runApp(KiloApp(cliente: Supabase.instance.client));
