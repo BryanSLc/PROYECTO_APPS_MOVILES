@@ -9,6 +9,13 @@ import '../../features/auth/presentation/sign_in_view_model.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
 import '../../features/auth/presentation/sign_up_view_model.dart';
 import '../../features/inicio/inicio_shell.dart';
+import '../../features/mantenimientos/domain/calcular_estado_piezas.dart';
+import '../../features/mantenimientos/domain/mantenimientos_repository.dart';
+import '../../features/mantenimientos/domain/registrar_mantenimiento.dart';
+import '../../features/mantenimientos/presentation/detalle_vehiculo_screen.dart';
+import '../../features/mantenimientos/presentation/detalle_vehiculo_view_model.dart';
+import '../../features/mantenimientos/presentation/registrar_mantenimiento_screen.dart';
+import '../../features/mantenimientos/presentation/registrar_mantenimiento_view_model.dart';
 import '../../features/piezas/domain/piezas_repository.dart';
 import '../../features/piezas/presentation/piezas_screen.dart';
 import '../../features/piezas/presentation/piezas_view_model.dart';
@@ -42,6 +49,9 @@ String? redireccionPorSesion({required bool autenticado, required Uri uri}) {
 }
 
 final _navegadorRaiz = GlobalKey<NavigatorState>();
+
+/// Lee el parámetro :id de la ruta.
+int? _idDe(GoRouterState state) => int.tryParse(state.pathParameters['id'] ?? '');
 
 GoRouter crearRouter(SesionViewModel sesion) {
   return GoRouter(
@@ -90,6 +100,40 @@ GoRouter crearRouter(SesionViewModel sesion) {
                     create: (c) => NuevoVehiculoViewModel(c.read<VehiculosRepository>()),
                     child: const NuevoVehiculoScreen(),
                   ),
+                ),
+                GoRoute(
+                  path: ':id',
+                  parentNavigatorKey: _navegadorRaiz,
+                  // Un id que no es número vuelve a la lista.
+                  redirect: (context, state) =>
+                      _idDe(state) == null ? Rutas.vehiculos : null,
+                  builder: (context, state) => ChangeNotifierProvider(
+                    create: (c) => DetalleVehiculoViewModel(
+                      vehiculoId: _idDe(state)!,
+                      vehiculos: c.read<VehiculosRepository>(),
+                      piezas: c.read<PiezasRepository>(),
+                      mantenimientos: c.read<MantenimientosRepository>(),
+                      calcularEstado: c.read<CalcularEstadoPiezas>(),
+                      actualizarKilometraje: c.read<ActualizarKilometraje>(),
+                    ),
+                    child: const DetalleVehiculoScreen(),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'registrar',
+                      parentNavigatorKey: _navegadorRaiz,
+                      builder: (context, state) => ChangeNotifierProvider(
+                        create: (c) => RegistrarMantenimientoViewModel(
+                          vehiculoId: _idDe(state)!,
+                          piezaIdInicial: int.tryParse(state.uri.queryParameters['pieza'] ?? ''),
+                          vehiculos: c.read<VehiculosRepository>(),
+                          piezas: c.read<PiezasRepository>(),
+                          registrar: c.read<RegistrarMantenimiento>(),
+                        ),
+                        child: const RegistrarMantenimientoScreen(),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

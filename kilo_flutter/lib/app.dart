@@ -9,6 +9,11 @@ import 'features/auth/data/auth_repository_impl.dart';
 import 'features/auth/data/auth_service.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/presentation/sesion_view_model.dart';
+import 'features/mantenimientos/data/mantenimientos_repository_impl.dart';
+import 'features/mantenimientos/data/mantenimientos_service.dart';
+import 'features/mantenimientos/domain/calcular_estado_piezas.dart';
+import 'features/mantenimientos/domain/mantenimientos_repository.dart';
+import 'features/mantenimientos/domain/registrar_mantenimiento.dart';
 import 'features/piezas/data/piezas_repository_impl.dart';
 import 'features/piezas/data/piezas_service.dart';
 import 'features/piezas/domain/piezas_repository.dart';
@@ -32,14 +37,20 @@ class KiloApp extends StatelessWidget {
         Provider(create: (_) => AuthService(cliente)),
         Provider(create: (_) => PiezasService(cliente)),
         Provider(create: (_) => VehiculosService(cliente)),
+        Provider(create: (_) => MantenimientosService(cliente)),
         // ---- datos: repositorios (se exponen por su contrato)
         Provider<AuthRepository>(create: (c) => AuthRepositoryImpl(c.read<AuthService>())),
         Provider<PiezasRepository>(create: (c) => PiezasRepositoryImpl(c.read<PiezasService>())),
         Provider<VehiculosRepository>(
           create: (c) => VehiculosRepositoryImpl(c.read<VehiculosService>()),
         ),
+        Provider<MantenimientosRepository>(
+          create: (c) => MantenimientosRepositoryImpl(c.read<MantenimientosService>()),
+        ),
         // ---- dominio: casos de uso
         Provider(create: (c) => ActualizarKilometraje(c.read<VehiculosRepository>())),
+        Provider(create: (c) => RegistrarMantenimiento(c.read<MantenimientosRepository>())),
+        Provider(create: (_) => const CalcularEstadoPiezas()),
         // ---- presentación: estado global
         ChangeNotifierProvider(create: (c) => SesionViewModel(c.read<AuthRepository>())),
       ],

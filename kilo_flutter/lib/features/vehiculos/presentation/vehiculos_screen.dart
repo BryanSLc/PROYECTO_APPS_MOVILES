@@ -111,6 +111,13 @@ class TarjetaVehiculo extends StatelessWidget {
     mostrarMensaje(context, error ?? 'Vehículo eliminado');
   }
 
+  /// Abre el detalle (pasa el id por la ruta) y al volver refresca la lista.
+  Future<void> _abrirDetalle(BuildContext context) async {
+    final vm = context.read<VehiculosViewModel>();
+    await context.push(Rutas.detalleVehiculo(vehiculo.id));
+    await vm.cargar(mostrarCarga: false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -124,6 +131,7 @@ class TarjetaVehiculo extends StatelessWidget {
         title: Text(vehiculo.nombre),
         subtitle: Text('${vehiculo.placa} · ${vehiculo.carroceria}\n${enKm(vehiculo.km)}'),
         isThreeLine: true,
+        onTap: () => _abrirDetalle(context),
         trailing: PopupMenuButton<String>(
           tooltip: 'Acciones de ${vehiculo.nombre}',
           onSelected: (opcion) => switch (opcion) {
