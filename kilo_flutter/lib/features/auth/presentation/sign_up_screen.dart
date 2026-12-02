@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/ui/aviso_error.dart';
 import '../domain/validaciones.dart';
 import 'sign_up_view_model.dart';
 import 'widgets/campo_password.dart';

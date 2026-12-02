@@ -1,35 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/ui/vistas_estado.dart';
-import '../auth/presentation/sesion_view_model.dart';
-
-/// Pantalla protegida: solo se llega con una sesión válida.
-class InicioScreen extends StatelessWidget {
-  const InicioScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final sesion = context.watch<SesionViewModel>();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kilo'),
-        actions: [BotonCerrarSesion(sesion: sesion)],
-      ),
-      body: Center(
-        child: Text('Hola, ${sesion.usuario?.nombre ?? ''}'),
-      ),
-    );
-  }
-}
+import '../../../../core/ui/vistas_estado.dart';
+import '../sesion_view_model.dart';
 
 /// Botón de la barra superior para cerrar sesión (con confirmación).
 class BotonCerrarSesion extends StatelessWidget {
-  const BotonCerrarSesion({super.key, required this.sesion});
-
-  final SesionViewModel sesion;
+  const BotonCerrarSesion({super.key});
 
   Future<void> _cerrar(BuildContext context) async {
+    final sesion = context.read<SesionViewModel>();
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -42,16 +22,18 @@ class BotonCerrarSesion extends StatelessWidget {
       ),
     );
     if (confirmado != true) return;
+    // Al cerrar la sesión, go_router redirige solo a Sign in.
     final error = await sesion.cerrarSesion();
     if (error != null && context.mounted) mostrarMensaje(context, error);
   }
 
   @override
   Widget build(BuildContext context) {
+    final cerrando = context.select<SesionViewModel, bool>((s) => s.cerrando);
     return IconButton(
       tooltip: 'Cerrar sesión',
       icon: const Icon(Icons.logout_rounded),
-      onPressed: sesion.cerrando ? null : () => _cerrar(context),
+      onPressed: cerrando ? null : () => _cerrar(context),
     );
   }
 }
