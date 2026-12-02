@@ -8,6 +8,9 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_repository_impl.dart';
 import 'features/auth/data/auth_service.dart';
 import 'features/auth/domain/auth_repository.dart';
+import 'features/ajustes/data/preferencias_repository_impl.dart';
+import 'features/ajustes/domain/preferencias_repository.dart';
+import 'features/ajustes/presentation/tema_view_model.dart';
 import 'features/auth/presentation/sesion_view_model.dart';
 import 'features/mantenimientos/data/mantenimientos_repository_impl.dart';
 import 'features/mantenimientos/data/mantenimientos_service.dart';
@@ -53,6 +56,11 @@ class KiloApp extends StatelessWidget {
         Provider(create: (_) => const CalcularEstadoPiezas()),
         // ---- presentación: estado global
         ChangeNotifierProvider(create: (c) => SesionViewModel(c.read<AuthRepository>())),
+        // ---- preferencias no críticas (tema): shared_preferences
+        Provider<PreferenciasRepository>(create: (_) => PreferenciasRepositoryImpl()),
+        ChangeNotifierProvider(
+          create: (c) => TemaViewModel(c.read<PreferenciasRepository>())..cargar(),
+        ),
       ],
       child: const _AppConRouter(),
     );
@@ -82,6 +90,7 @@ class _AppConRouterState extends State<_AppConRouter> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.claro(),
       darkTheme: AppTheme.oscuro(),
+      themeMode: context.watch<TemaViewModel>().modo,
       routerConfig: _router,
     );
   }

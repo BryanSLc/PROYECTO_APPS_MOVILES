@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Marco de las pantallas principales con la barra de pestañas inferior.
+import '../../core/ui/adaptable.dart';
+
+/// Marco de las pantallas principales.
+/// Teléfono vertical: barra de pestañas inferior.
+/// Pantalla ancha (tablet u horizontal): riel de navegación lateral.
 /// Cada pestaña conserva su estado (StatefulShellRoute.indexedStack).
 class InicioShell extends StatelessWidget {
   const InicioShell({super.key, required this.navegacion});
@@ -14,24 +18,48 @@ class InicioShell extends StatelessWidget {
         initialLocation: indice == navegacion.currentIndex,
       );
 
+  static const _destinos = [
+    (Icons.directions_car_outlined, Icons.directions_car_rounded, 'Vehículos'),
+    (Icons.build_outlined, Icons.build_rounded, 'Piezas'),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    if (Adaptable.esAncho(context)) {
+      return Scaffold(
+        body: Row(
+          children: [
+            SafeArea(
+              right: false,
+              child: NavigationRail(
+                selectedIndex: navegacion.currentIndex,
+                onDestinationSelected: _irA,
+                labelType: NavigationRailLabelType.all,
+                destinations: [
+                  for (final (icono, activo, texto) in _destinos)
+                    NavigationRailDestination(
+                      icon: Icon(icono),
+                      selectedIcon: Icon(activo),
+                      label: Text(texto),
+                    ),
+                ],
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: navegacion),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       body: navegacion,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navegacion.currentIndex,
         onDestinationSelected: _irA,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car_rounded),
-            label: 'Vehículos',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.build_outlined),
-            selectedIcon: Icon(Icons.build_rounded),
-            label: 'Piezas',
-          ),
+        destinations: [
+          for (final (icono, activo, texto) in _destinos)
+            NavigationDestination(icon: Icon(icono), selectedIcon: Icon(activo), label: texto),
         ],
       ),
     );

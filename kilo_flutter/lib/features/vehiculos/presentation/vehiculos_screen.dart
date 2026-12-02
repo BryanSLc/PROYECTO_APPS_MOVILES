@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/router/rutas.dart';
+import '../../../core/ui/adaptable.dart';
 import '../../../core/ui/estado_carga.dart';
 import '../../../core/ui/vistas_estado.dart';
 import '../../../core/utils/formato.dart';
+import '../../ajustes/presentation/boton_tema.dart';
 import '../../auth/presentation/widgets/boton_cerrar_sesion.dart';
 import '../domain/vehiculo.dart';
 import 'vehiculos_view_model.dart';
@@ -39,7 +41,7 @@ class _VehiculosScreenState extends State<VehiculosScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mis vehículos'),
-        actions: const [BotonCerrarSesion()],
+        actions: const [BotonTema(), BotonCerrarSesion()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: vm.ocupado ? null : _agregar,
@@ -65,12 +67,43 @@ class _VehiculosScreenState extends State<VehiculosScreen> {
           ),
         EstadoCarga.datos => RefreshIndicator(
             onRefresh: () => vm.cargar(mostrarCarga: false),
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              itemCount: vm.vehiculos.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (_, i) => TarjetaVehiculo(vehiculo: vm.vehiculos[i]),
-            ),
+            // Pantalla ancha: cuadrícula; teléfono vertical: lista.
+            // Las filas toman la altura de su tarjeta más alta: no hay desbordes
+            // aunque el usuario agrande el texto.
+            child: Adaptable.esAncho(context)
+                ? LayoutBuilder(builder: (context, limites) {
+                    final columnas = (limites.maxWidth / 400).floor().clamp(2, 4);
+                    final filas = <List<Vehiculo>>[
+                      for (var i = 0; i < vm.vehiculos.length; i += columnas)
+                        vm.vehiculos.skip(i).take(columnas).toList(),
+                    ];
+                    return ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                      itemCount: filas.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (_, i) => IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var c = 0; c < columnas; c++) ...[
+                              if (c > 0) const SizedBox(width: 8),
+                              Expanded(
+                                child: c < filas[i].length
+                                    ? TarjetaVehiculo(vehiculo: filas[i][c])
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    );
+                  })
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    itemCount: vm.vehiculos.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) => TarjetaVehiculo(vehiculo: vm.vehiculos[i]),
+                  ),
           ),
       },
     );

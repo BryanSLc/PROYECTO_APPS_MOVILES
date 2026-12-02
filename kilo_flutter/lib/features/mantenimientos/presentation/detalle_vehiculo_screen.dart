@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/router/rutas.dart';
+import '../../../core/ui/adaptable.dart';
 import '../../../core/ui/estado_carga.dart';
 import '../../../core/ui/vistas_estado.dart';
 import '../../../core/utils/formato.dart';
@@ -81,9 +82,8 @@ class _DetalleVehiculoScreenState extends State<DetalleVehiculoScreen> {
           ),
         _ => RefreshIndicator(
             onRefresh: () => vm.cargar(mostrarCarga: false),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              children: [
+            child: LayoutBuilder(builder: (context, limites) {
+              final estado = [
                 _Cabecera(vehiculo: vehiculo!, resumen: vm.resumen),
                 const SizedBox(height: 24),
                 Text('Estado de las piezas', style: Theme.of(context).textTheme.titleMedium),
@@ -92,7 +92,8 @@ class _DetalleVehiculoScreenState extends State<DetalleVehiculoScreen> {
                   _TarjetaEstado(estado: e, onTap: () => _registrar(piezaId: e.pieza.id)),
                   const SizedBox(height: 8),
                 ],
-                const SizedBox(height: 16),
+              ];
+              final historial = [
                 Text('Historial', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 if (vm.historial.isEmpty)
@@ -105,8 +106,39 @@ class _DetalleVehiculoScreenState extends State<DetalleVehiculoScreen> {
                   )
                 else
                   for (final m in vm.historial) _FilaHistorial(mantenimiento: m),
-              ],
-            ),
+              ];
+
+              const relleno = EdgeInsets.fromLTRB(16, 16, 16, 96);
+              // Pantalla grande: estado e historial lado a lado.
+              if (limites.maxWidth >= Adaptable.anchoGrande) {
+                return SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: relleno,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: estado,
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: historial,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return ListView(
+                padding: relleno,
+                children: [...estado, const SizedBox(height: 16), ...historial],
+              );
+            }),
           ),
       },
     );

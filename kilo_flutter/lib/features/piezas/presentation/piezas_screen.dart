@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/ui/estado_carga.dart';
 import '../../../core/ui/vistas_estado.dart';
+import '../../ajustes/presentation/boton_tema.dart';
 import '../../auth/presentation/widgets/boton_cerrar_sesion.dart';
 import 'piezas_view_model.dart';
 
@@ -27,7 +28,7 @@ class _PiezasScreenState extends State<PiezasScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Catálogo de piezas'),
-        actions: const [BotonCerrarSesion()],
+        actions: const [BotonTema(), BotonCerrarSesion()],
       ),
       body: switch (vm.estado) {
         EstadoCarga.cargando => const VistaCargando(mensaje: 'Cargando piezas'),
