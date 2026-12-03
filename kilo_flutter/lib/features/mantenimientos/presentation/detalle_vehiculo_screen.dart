@@ -26,8 +26,9 @@ class _DetalleVehiculoScreenState extends State<DetalleVehiculoScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => context.read<DetalleVehiculoViewModel>().cargar());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<DetalleVehiculoViewModel>().cargar(),
+    );
   }
 
   /// Abre el formulario y, si se registró, vuelve a consultar al servicio remoto.
@@ -76,20 +77,24 @@ class _DetalleVehiculoScreenState extends State<DetalleVehiculoScreen> {
       body: switch (vm.estado) {
         EstadoCarga.cargando => const VistaCargando(mensaje: 'Cargando vehículo'),
         EstadoCarga.error => VistaError(
-            mensaje: vm.error!.mensaje,
-            sinConexion: vm.error!.sinConexion,
-            onReintentar: vm.cargar,
-          ),
+          mensaje: vm.error!.mensaje,
+          sinConexion: vm.error!.sinConexion,
+          onReintentar: vm.cargar,
+        ),
         _ => RefreshIndicator(
-            onRefresh: () => vm.cargar(mostrarCarga: false),
-            child: LayoutBuilder(builder: (context, limites) {
+          onRefresh: () => vm.cargar(mostrarCarga: false),
+          child: LayoutBuilder(
+            builder: (context, limites) {
               final estado = [
                 _Cabecera(vehiculo: vehiculo!, resumen: vm.resumen),
                 const SizedBox(height: 24),
                 Text('Estado de las piezas', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 for (final e in vm.estados) ...[
-                  _TarjetaEstado(estado: e, onTap: () => _registrar(piezaId: e.pieza.id)),
+                  _TarjetaEstado(
+                    estado: e,
+                    onTap: () => _registrar(piezaId: e.pieza.id),
+                  ),
                   const SizedBox(height: 8),
                 ],
               ];
@@ -138,8 +143,9 @@ class _DetalleVehiculoScreenState extends State<DetalleVehiculoScreen> {
                 padding: relleno,
                 children: [...estado, const SizedBox(height: 16), ...historial],
               );
-            }),
+            },
           ),
+        ),
       },
     );
   }
@@ -162,7 +168,13 @@ class _Cabecera extends StatelessWidget {
           children: [
             Text('${vehiculo.placa} · ${vehiculo.carroceria}', style: tema.textTheme.bodyMedium),
             const SizedBox(height: 4),
-            Text(enKm(vehiculo.km), style: tema.textTheme.headlineMedium),
+            Text(
+              enKm(vehiculo.km),
+              style: tema.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
+              ),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -174,7 +186,9 @@ class _Cabecera extends StatelessWidget {
                       label: '${resumen[s]} ${s.etiqueta}',
                       excludeSemantics: true,
                       child: Chip(
-                        avatar: Icon(s.icono, color: s.color, size: 18),
+                        avatar: Icon(s.icono, color: s.color(context), size: 18),
+                        backgroundColor: s.fondo(context),
+                        side: BorderSide.none,
                         label: Text('${resumen[s]} ${s.etiqueta}'),
                       ),
                     ),
@@ -198,12 +212,14 @@ class _TarjetaEstado extends StatelessWidget {
     final tema = Theme.of(context);
     final s = estado.situacion;
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Semantics(
           button: true,
-          label: '${estado.pieza.nombre}: ${s.etiqueta}, ${estado.detalle}. '
+          label:
+              '${estado.pieza.nombre}: ${s.etiqueta}, ${estado.detalle}. '
               'Toca para registrar un cambio.',
           excludeSemantics: true,
           child: Padding(
@@ -223,16 +239,13 @@ class _TarjetaEstado extends StatelessWidget {
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: estado.progreso.clamp(0, 1).toDouble(),
-                    color: s.color,
-                    backgroundColor: s.color.withValues(alpha: 0.15),
+                    color: s.color(context),
+                    backgroundColor: s.fondo(context),
                     minHeight: 6,
                     borderRadius: BorderRadius.circular(3),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    _proximoCambio(estado),
-                    style: tema.textTheme.bodySmall,
-                  ),
+                  Text(_proximoCambio(estado), style: tema.textTheme.bodySmall),
                 ],
               ],
             ),

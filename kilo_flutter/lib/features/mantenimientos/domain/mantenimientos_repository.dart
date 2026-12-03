@@ -5,6 +5,9 @@ import 'mantenimiento.dart';
 abstract interface class MantenimientosRepository {
   Future<List<Mantenimiento>> listarPorVehiculo(int vehiculoId);
 
+  /// Todos los mantenimientos del usuario (RLS solo deja ver los suyos).
+  Future<List<Mantenimiento>> listarTodos();
+
   Future<Mantenimiento> registrar(NuevoMantenimiento mantenimiento);
 
   Future<void> eliminar(int id);

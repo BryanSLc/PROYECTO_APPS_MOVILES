@@ -20,6 +20,12 @@ class MantenimientosService {
       .order('id', ascending: false)
       .timeout(tiempoMaximoRed);
 
+  Future<List<Map<String, dynamic>>> listarTodos() => _tabla
+      .select(_columnas)
+      .order('fecha', ascending: false)
+      .order('id', ascending: false)
+      .timeout(tiempoMaximoRed);
+
   Future<Map<String, dynamic>> registrar(Map<String, dynamic> datos) =>
       _tabla.insert(datos).select(_columnas).single().timeout(tiempoMaximoRed);
 

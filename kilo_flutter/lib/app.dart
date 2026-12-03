@@ -24,6 +24,7 @@ import 'features/vehiculos/data/vehiculos_repository_impl.dart';
 import 'features/vehiculos/data/vehiculos_service.dart';
 import 'features/vehiculos/domain/actualizar_kilometraje.dart';
 import 'features/vehiculos/domain/vehiculos_repository.dart';
+import 'features/vehiculos/presentation/vehiculo_activo.dart';
 
 /// Raíz de la app: aquí Provider entrega las dependencias
 /// (servicio remoto → repositorio → ViewModel). Nadie las crea a mano en las vistas.
@@ -56,6 +57,8 @@ class KiloApp extends StatelessWidget {
         Provider(create: (_) => const CalcularEstadoPiezas()),
         // ---- presentación: estado global
         ChangeNotifierProvider(create: (c) => SesionViewModel(c.read<AuthRepository>())),
+        // Vehículo que se muestra en Inicio (solo en memoria).
+        ChangeNotifierProvider(create: (_) => VehiculoActivo()),
         // ---- preferencias no críticas (tema): shared_preferences
         Provider<PreferenciasRepository>(create: (_) => PreferenciasRepositoryImpl()),
         ChangeNotifierProvider(

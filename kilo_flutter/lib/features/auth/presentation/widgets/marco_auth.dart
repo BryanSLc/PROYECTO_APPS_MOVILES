@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/logo_kilo.dart';
+
 /// Marco común de Sign in y Sign up: logo, título y formulario centrado
 /// con un ancho máximo (se ve bien en teléfono, tablet u horizontal).
 class MarcoAuth extends StatelessWidget {
@@ -22,14 +24,17 @@ class MarcoAuth extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.speed_rounded, size: 56, color: tema.colorScheme.primary,
-                      semanticLabel: 'Logo de Kilo'),
-                  const SizedBox(height: 12),
-                  Text(titulo,
-                      style: tema.textTheme.headlineSmall, textAlign: TextAlign.center),
+                  const Center(child: LogoKilo()),
+                  const SizedBox(height: 16),
+                  Text(titulo, style: tema.textTheme.headlineSmall, textAlign: TextAlign.center),
                   const SizedBox(height: 4),
-                  Text(subtitulo,
-                      style: tema.textTheme.bodyMedium, textAlign: TextAlign.center),
+                  Text(
+                    subtitulo,
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 32),
                   hijo,
                 ],

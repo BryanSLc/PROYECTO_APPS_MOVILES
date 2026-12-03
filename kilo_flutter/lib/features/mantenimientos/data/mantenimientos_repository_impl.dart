@@ -19,6 +19,16 @@ class MantenimientosRepositoryImpl implements MantenimientosRepository {
   }
 
   @override
+  Future<List<Mantenimiento>> listarTodos() async {
+    try {
+      final filas = await _servicio.listarTodos();
+      return filas.map(mantenimientoDesdeMapa).toList();
+    } catch (e) {
+      throw aFailure(e);
+    }
+  }
+
+  @override
   Future<Mantenimiento> registrar(NuevoMantenimiento m) async {
     try {
       final fila = await _servicio.registrar({

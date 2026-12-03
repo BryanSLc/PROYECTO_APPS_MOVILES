@@ -9,11 +9,22 @@ import '../../dobles.dart';
 
 void main() {
   late MockVehiculosRepository repo;
+  late MockPiezasRepository piezas;
+  late MockMantenimientosRepository mantenimientos;
   late VehiculosViewModel vm;
 
   setUp(() {
     repo = MockVehiculosRepository();
-    vm = VehiculosViewModel(repo, ActualizarKilometraje(repo));
+    piezas = MockPiezasRepository();
+    mantenimientos = MockMantenimientosRepository();
+    when(() => piezas.listar()).thenAnswer((_) async => const [aceite, llantas]);
+    when(() => mantenimientos.listarTodos()).thenAnswer((_) async => []);
+    vm = VehiculosViewModel(
+      repo,
+      ActualizarKilometraje(repo),
+      piezas: piezas,
+      mantenimientos: mantenimientos,
+    );
   });
 
   test('con vehículos queda en estado datos', () async {
@@ -21,6 +32,10 @@ void main() {
     await vm.cargar();
     expect(vm.estado, EstadoCarga.datos);
     expect(vm.vehiculos, hasLength(1));
+    // Sin mantenimientos, cada pieza del catálogo queda "sin datos".
+    expect(vm.estadosDe(mazda), hasLength(2));
+    expect(vm.vencidosDe(mazda), 0);
+    expect(vm.activoId, mazda.id);
   });
 
   test('sin vehículos queda en estado vacío', () async {

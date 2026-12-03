@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/aviso_error.dart';
 import '../domain/validaciones_vehiculo.dart';
 import '../domain/vehiculo.dart';
 import 'nuevo_vehiculo_view_model.dart';
 
-/// Crear un vehículo. Al guardar vuelve con `true` para que la lista se recargue.
+/// Crear un vehículo, con el diseño de la app nativa (campos de dos en dos y
+/// el tipo de vehículo en botones). Al guardar vuelve con `true`.
 class NuevoVehiculoScreen extends StatefulWidget {
   const NuevoVehiculoScreen({super.key});
 
@@ -45,15 +47,27 @@ class _NuevoVehiculoScreenState extends State<NuevoVehiculoScreen> {
     if (ok && mounted) context.pop(true);
   }
 
+  /// Dos campos en una fila (en pantallas muy angostas, uno debajo del otro).
+  Widget _par(Widget a, Widget b) => LayoutBuilder(
+        builder: (context, limites) => limites.maxWidth < 320
+            ? Column(children: [a, const SizedBox(height: 12), b])
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)],
+              ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<NuevoVehiculoViewModel>();
+    final tema = Theme.of(context);
+    final p = PaletaKilo.de(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Agregar vehículo')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: Form(
@@ -62,65 +76,92 @@ class _NuevoVehiculoScreenState extends State<NuevoVehiculoScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (vm.error != null) AvisoError(vm.error!),
-                    TextFormField(
-                      controller: _marca,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      validator: (v) => ValidacionesVehiculo.requerido(v, 'la marca'),
-                      decoration: const InputDecoration(labelText: 'Marca', hintText: 'Mazda'),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _modelo,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      validator: (v) => ValidacionesVehiculo.requerido(v, 'el modelo'),
-                      decoration: const InputDecoration(labelText: 'Modelo', hintText: '3'),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _anio,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.next,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(4),
-                      ],
-                      validator: ValidacionesVehiculo.anio,
-                      decoration: const InputDecoration(labelText: 'Año (opcional)'),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _placa,
-                      textCapitalization: TextCapitalization.characters,
-                      textInputAction: TextInputAction.next,
-                      validator: ValidacionesVehiculo.placa,
-                      decoration: const InputDecoration(labelText: 'Placa', hintText: 'PBX-4821'),
-                    ),
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      initialValue: vm.carroceria,
-                      decoration: const InputDecoration(labelText: 'Tipo de vehículo'),
-                      items: [
-                        for (final c in carrocerias) DropdownMenuItem(value: c, child: Text(c)),
-                      ],
-                      onChanged: vm.guardando
-                          ? null
-                          : (v) {
-                              if (v != null) vm.elegirCarroceria(v);
-                            },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _km,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      validator: ValidacionesVehiculo.km,
-                      onFieldSubmitted: (_) => _guardar(),
-                      decoration: const InputDecoration(
-                        labelText: 'Kilometraje actual',
-                        suffixText: 'km',
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _par(
+                              TextFormField(
+                                controller: _marca,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                validator: (v) => ValidacionesVehiculo.requerido(v, 'la marca'),
+                                decoration: const InputDecoration(labelText: 'Marca'),
+                              ),
+                              TextFormField(
+                                controller: _modelo,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                validator: (v) => ValidacionesVehiculo.requerido(v, 'el modelo'),
+                                decoration: const InputDecoration(labelText: 'Modelo'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _par(
+                              TextFormField(
+                                controller: _anio,
+                                keyboardType: TextInputType.number,
+                                textInputAction: TextInputAction.next,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(4),
+                                ],
+                                validator: ValidacionesVehiculo.anio,
+                                decoration: const InputDecoration(labelText: 'Año (opcional)'),
+                              ),
+                              TextFormField(
+                                controller: _placa,
+                                textCapitalization: TextCapitalization.characters,
+                                textInputAction: TextInputAction.next,
+                                validator: ValidacionesVehiculo.placa,
+                                decoration: const InputDecoration(labelText: 'Placa'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _km,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                              validator: ValidacionesVehiculo.km,
+                              onFieldSubmitted: (_) => _guardar(),
+                              decoration: const InputDecoration(
+                                labelText: 'Kilometraje actual',
+                                suffixText: 'km',
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Tipo de vehículo',
+                              style: tema.textTheme.bodyMedium?.copyWith(color: p.tintaMedia),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final c in carrocerias)
+                                  ChoiceChip(
+                                    label: Text(c),
+                                    selected: vm.carroceria == c,
+                                    showCheckmark: false,
+                                    selectedColor: p.moradoSuave,
+                                    labelStyle: tema.textTheme.labelMedium?.copyWith(
+                                      color: vm.carroceria == c ? p.moradoOscuro : p.tintaMedia,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    onSelected: vm.guardando
+                                        ? null
+                                        : (_) => vm.elegirCarroceria(c),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),

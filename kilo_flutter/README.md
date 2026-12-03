@@ -83,7 +83,7 @@ lib/
     ├── piezas/               Entidad maestra 1 (catálogo)
     ├── mantenimientos/       Entidad transaccional + estado de cada pieza
     ├── ajustes/              Tema claro/oscuro (shared_preferences, no crítico)
-    └── inicio/               Barra de pestañas / riel lateral
+    └── inicio/               Inicio ("Tu vehículo") y barra de pestañas / riel lateral
 
 Cada funcionalidad:
     data/          *_service.dart (SDK de Supabase) y *_repository_impl.dart

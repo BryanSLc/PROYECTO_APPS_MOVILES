@@ -19,8 +19,9 @@ class InicioShell extends StatelessWidget {
       );
 
   static const _destinos = [
+    (Icons.home_outlined, Icons.home_rounded, 'Inicio'),
     (Icons.directions_car_outlined, Icons.directions_car_rounded, 'Vehículos'),
-    (Icons.build_outlined, Icons.build_rounded, 'Piezas'),
+    (Icons.settings_outlined, Icons.settings_rounded, 'Ajustes'),
   ];
 
   @override

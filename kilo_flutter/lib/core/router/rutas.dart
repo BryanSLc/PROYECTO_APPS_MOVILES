@@ -5,9 +5,15 @@ class Rutas {
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
 
+  /// Pestañas, como en la app nativa: Inicio, Vehículos y Ajustes.
+  static const inicio = '/inicio';
   static const vehiculos = '/vehiculos';
+  static const ajustes = '/ajustes';
+
   static const nuevoVehiculo = '/vehiculos/nuevo';
-  static const piezas = '/piezas';
+
+  /// Catálogo de piezas (entidad maestra 1), dentro de Ajustes.
+  static const piezas = '/ajustes/piezas';
 
   /// Parámetro de ruta: /vehiculos/:id
   static String detalleVehiculo(int id) => '$vehiculos/$id';
@@ -17,9 +23,6 @@ class Rutas {
         path: '$vehiculos/$vehiculoId/registrar',
         queryParameters: piezaId == null ? null : {'pieza': '$piezaId'},
       ).toString();
-
-  /// Pantalla a la que se llega después de iniciar sesión.
-  static const inicio = vehiculos;
 
   static const publicas = {signIn, signUp};
 }

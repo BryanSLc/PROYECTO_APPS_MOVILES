@@ -26,11 +26,14 @@ esta etapa se rehízo en Flutter y los datos viven en un servicio remoto con usu
 ## 3. Flujo principal
 
 1. Sign up o Sign in.
-2. Mis vehículos → agregar un vehículo (marca, modelo, año, placa, tipo, km).
-3. Tocar el vehículo → ver el estado de cada pieza y el historial.
-4. Registrar mantenimiento (pieza, fecha, km, nota) → el detalle se vuelve a consultar al
-   servicio remoto y aparece el registro nuevo con el estado recalculado.
-5. Actualizar el kilometraje cuando el odómetro avanza.
+2. Vehículos → agregar un vehículo (marca, modelo, año, placa, tipo, km). Tocar un
+   vehículo lo deja como "vehículo activo".
+3. Inicio ("Tu vehículo") → el vehículo activo, su kilometraje y cuántas piezas están
+   vencidas, próximas, al día o sin datos. Tocar un estado muestra esas piezas.
+4. Tocar una pieza → registrar mantenimiento (pieza, fecha, km, nota). Al volver, Inicio
+   vuelve a consultar al servicio remoto y muestra el estado recalculado.
+5. "Ver historial" → detalle del vehículo con el estado de cada pieza y el historial.
+6. "Actualizar km" cuando el odómetro avanza.
 
 ## 4. Pantallas
 
@@ -38,14 +41,16 @@ esta etapa se rehízo en Flutter y los datos viven en un servicio remoto con usu
 | --- | --- | --- |
 | Sign in | `/sign-in?desde=&mensaje=` | Pública |
 | Sign up | `/sign-up` | Pública |
+| Inicio: vehículo activo y resumen por estado (consulta transaccional) | `/inicio` | Requiere sesión |
 | Mis vehículos (maestra 2) | `/vehiculos` | Requiere sesión |
 | Agregar vehículo | `/vehiculos/nuevo` | Requiere sesión |
-| Catálogo de piezas (maestra 1) | `/piezas` | Requiere sesión |
+| Ajustes: tema y cerrar sesión | `/ajustes` | Requiere sesión |
+| Catálogo de piezas (maestra 1) | `/ajustes/piezas` | Requiere sesión |
 | Detalle del vehículo: estado + historial (consulta transaccional) | `/vehiculos/:id` | Requiere sesión |
 | Registrar mantenimiento (registro transaccional) | `/vehiculos/:id/registrar?pieza=` | Requiere sesión |
 
 Parámetros: `:id` (parámetro de ruta), `?pieza=` (pieza preseleccionada al tocar una
-pieza en el detalle), `?desde=` (a dónde volver después de iniciar sesión) y `?mensaje=`
+pieza en Inicio o en el detalle), `?desde=` (a dónde volver después de iniciar sesión) y `?mensaje=`
 (aviso tras registrarse).
 
 ## 5. Entidades y relaciones
@@ -98,7 +103,7 @@ Reglas de negocio (casos de uso en `domain/`):
 - **Restaurar sesión:** la sesión (JWT y refresh token) se guarda **cifrada** con
   `flutter_secure_storage` (`core/storage/sesion_segura.dart`), no en shared_preferences.
   Al abrir la app, Supabase la restaura y renueva el token.
-- **Cerrar sesión:** botón en la barra superior (con confirmación); borra la sesión
+- **Cerrar sesión:** en Ajustes (con confirmación); borra la sesión
   guardada y el router vuelve a Sign in.
 
 ## 8. Servicio remoto
@@ -136,7 +141,8 @@ Vista (Screen)  ──watch/acciones──▶  ViewModel (ChangeNotifier)
 - **Provider:** `app.dart` crea servicios → repositorios → casos de uso y los entrega con
   `Provider`; cada ruta crea su ViewModel con `ChangeNotifierProvider` leyendo esas
   dependencias (`context.read`). Ningún ViewModel crea sus dependencias.
-- **shared_preferences:** solo para el tema (sistema/claro/oscuro).
+- **shared_preferences:** solo para el tema (claro u oscuro). El vehículo activo de Inicio
+  se guarda solo en memoria (`VehiculoActivo`), no en el teléfono.
 
 ## 10. Herramientas
 
@@ -146,13 +152,17 @@ Flutter 3.47 · Dart 3.13 · Visual Studio Code · emulador Android · Git y Git
 
 ### Puntos opcionales
 
+- **Diseño:** mismos colores, tipografía, ícono y pantallas que la app nativa de Kilo
+  (pestañas Inicio, Vehículos y Ajustes), en modo claro y oscuro.
+
 - **Diseño adaptable:** desde 720 dp de ancho (tablet o teléfono en horizontal) la barra
   inferior pasa a riel lateral y los vehículos se muestran en columnas; desde 1000 dp el
   detalle muestra estado e historial lado a lado. Los formularios tienen ancho máximo.
-- **Pruebas automatizadas:** `flutter test` (35 pruebas) con `mocktail`: ViewModels de
-  Sign in y Vehículos (datos, vacío, error y reintento), casos de uso, protección de rutas
-  y pantallas sin desbordes en 400×800, 800×400 y 1280×800. No dependen de la API.
-- **Accesibilidad:** botones de íconos con etiqueta (tooltip), estados con ícono además de
+- **Pruebas automatizadas:** `flutter test` (36 pruebas) con `mocktail`: ViewModels de
+  Sign in y Vehículos (datos, vacío, error y reintento), casos de uso, protección de rutas,
+  Inicio (conteo por estado) y pantallas sin desbordes en 400×800, 800×400 y 1280×800. No dependen de la API.
+- **Accesibilidad:** botones de íconos con etiqueta (tooltip), tarjetas con descripción
+  para lectores de pantalla, estados con ícono además de
   color, colores con contraste suficiente, tamaño de toque de 48 dp y anuncios de errores
   para lectores de pantalla. Verificado con `androidTapTargetGuideline` y
   `labeledTapTargetGuideline`.

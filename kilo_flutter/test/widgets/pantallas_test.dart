@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kilo_flutter/core/errors/failure.dart';
+import 'package:kilo_flutter/core/theme/app_theme.dart';
+import 'package:kilo_flutter/features/auth/domain/usuario.dart';
+import 'package:kilo_flutter/features/inicio/inicio_screen.dart';
+import 'package:kilo_flutter/features/inicio/inicio_view_model.dart';
+import 'package:kilo_flutter/features/vehiculos/presentation/vehiculo_activo.dart';
 import 'package:kilo_flutter/features/ajustes/domain/preferencias_repository.dart';
 import 'package:kilo_flutter/features/ajustes/presentation/tema_view_model.dart';
 import 'package:kilo_flutter/features/auth/presentation/sesion_view_model.dart';
@@ -25,25 +30,41 @@ void main() {
   late MockMantenimientosRepository mantenimientos;
   late _MockPreferencias prefs;
 
+  late VehiculoActivo activo;
+
   setUp(() {
     auth = MockAuthRepository();
     vehiculos = MockVehiculosRepository();
     piezas = MockPiezasRepository();
     mantenimientos = MockMantenimientosRepository();
     prefs = _MockPreferencias();
+    activo = VehiculoActivo();
     when(() => auth.usuarioActual).thenReturn(null);
     when(() => auth.cambiosDeSesion).thenAnswer((_) => const Stream.empty());
+    when(() => piezas.listar()).thenAnswer((_) async => const [aceite, llantas, bateria]);
+    when(() => mantenimientos.listarTodos()).thenAnswer((_) async => []);
   });
 
-  /// Monta una pantalla con las dependencias que entrega Provider en la app real.
+  VehiculosViewModel nuevoVm() => VehiculosViewModel(
+        vehiculos,
+        ActualizarKilometraje(vehiculos),
+        piezas: piezas,
+        mantenimientos: mantenimientos,
+        activo: activo,
+      );
+
+  /// Monta una pantalla con las dependencias que entrega Provider en la app real
+  /// (y con el tema de Kilo, para revisar también su contraste).
   Widget montar(Widget pantalla, ChangeNotifier vm) => MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => SesionViewModel(auth)),
           ChangeNotifierProvider(create: (_) => TemaViewModel(prefs)),
+          ChangeNotifierProvider.value(value: activo),
           if (vm is VehiculosViewModel) ChangeNotifierProvider.value(value: vm),
           if (vm is DetalleVehiculoViewModel) ChangeNotifierProvider.value(value: vm),
+          if (vm is InicioViewModel) ChangeNotifierProvider.value(value: vm),
         ],
-        child: MaterialApp(home: pantalla),
+        child: MaterialApp(theme: AppTheme.claro(), home: pantalla),
       );
 
   void tamano(WidgetTester tester, Size s) {
@@ -59,7 +80,7 @@ void main() {
       if (intentos == 1) throw const Failure('Sin conexión', sinConexion: true);
       return [mazda];
     });
-    final vm = VehiculosViewModel(vehiculos, ActualizarKilometraje(vehiculos));
+    final vm = nuevoVm();
 
     await tester.pumpWidget(montar(const VehiculosScreen(), vm));
     await tester.pumpAndSettle();
@@ -72,7 +93,7 @@ void main() {
 
   testWidgets('lista vacía invita a agregar un vehículo', (tester) async {
     when(() => vehiculos.listar()).thenAnswer((_) async => []);
-    final vm = VehiculosViewModel(vehiculos, ActualizarKilometraje(vehiculos));
+    final vm = nuevoVm();
 
     await tester.pumpWidget(montar(const VehiculosScreen(), vm));
     await tester.pumpAndSettle();
@@ -87,7 +108,7 @@ void main() {
           for (var i = 1; i <= 5; i++)
             Vehiculo(id: i, nombre: 'Vehículo $i', placa: 'ABC-00$i', carroceria: 'SUV', km: 1000 * i),
         ]);
-    final vm = VehiculosViewModel(vehiculos, ActualizarKilometraje(vehiculos));
+    final vm = nuevoVm();
 
     await tester.pumpWidget(montar(const VehiculosScreen(), vm));
     await tester.pumpAndSettle();
@@ -134,17 +155,53 @@ void main() {
 
   testWidgets('los botones de íconos tienen etiqueta para lectores de pantalla', (tester) async {
     when(() => vehiculos.listar()).thenAnswer((_) async => [mazda]);
-    final vm = VehiculosViewModel(vehiculos, ActualizarKilometraje(vehiculos));
+    final vm = nuevoVm();
     final semantica = tester.ensureSemantics();
 
     await tester.pumpWidget(montar(const VehiculosScreen(), vm));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Cerrar sesión'), findsOneWidget);
-    expect(find.byTooltip('Cambiar tema'), findsOneWidget);
-    expect(find.byTooltip('Acciones de Mazda 3 2019'), findsOneWidget);
+    expect(find.byTooltip('Agregar vehículo'), findsOneWidget);
+    expect(find.bySemanticsLabel('Eliminar Mazda 3 2019'), findsOneWidget);
+    // La tarjeta dice que es el vehículo de Inicio.
+    expect(find.text('Vehículo activo'), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     semantica.dispose();
+  });
+
+  testWidgets('Inicio cuenta las piezas por estado y abre la lista de cada estado',
+      (tester) async {
+    tamano(tester, const Size(400, 800));
+    when(() => auth.usuarioActual)
+        .thenReturn(const Usuario(id: 'u1', email: 'andrea@correo.com', nombre: 'Andrea'));
+    when(() => vehiculos.listar()).thenAnswer((_) async => [mazda]);
+    when(() => mantenimientos.listarPorVehiculo(1)).thenAnswer((_) async => [
+          // Aceite cambiado hace 18 450 km (cada 10 000): vencido.
+          cambio(id: 1, pieza: aceite, fecha: DateTime.now(), km: 50000),
+          cambio(id: 2, pieza: llantas, fecha: DateTime.now(), km: 68000),
+        ]);
+    final vm = InicioViewModel(
+      vehiculos: vehiculos,
+      piezas: piezas,
+      mantenimientos: mantenimientos,
+      calcularEstado: const CalcularEstadoPiezas(),
+      actualizarKilometraje: ActualizarKilometraje(vehiculos),
+      activo: activo,
+    );
+
+    await tester.pumpWidget(montar(const InicioScreen(), vm));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hola, Andrea'), findsOneWidget);
+    expect(find.text('Mazda 3 2019'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Vencidos: 1 pieza')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Sin datos: 1 pieza')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.bySemanticsLabel(RegExp('^Vencidos')));
+    await tester.pumpAndSettle();
+    expect(find.text('Vencidos (1)'), findsOneWidget);
+    expect(find.text('Aceite del motor'), findsOneWidget);
   });
 }

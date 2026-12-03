@@ -8,7 +8,10 @@ import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/auth/presentation/sign_in_view_model.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
 import '../../features/auth/presentation/sign_up_view_model.dart';
+import '../../features/ajustes/presentation/ajustes_screen.dart';
+import '../../features/inicio/inicio_screen.dart';
 import '../../features/inicio/inicio_shell.dart';
+import '../../features/inicio/inicio_view_model.dart';
 import '../../features/mantenimientos/domain/calcular_estado_piezas.dart';
 import '../../features/mantenimientos/domain/mantenimientos_repository.dart';
 import '../../features/mantenimientos/domain/registrar_mantenimiento.dart';
@@ -23,6 +26,7 @@ import '../../features/vehiculos/domain/actualizar_kilometraje.dart';
 import '../../features/vehiculos/domain/vehiculos_repository.dart';
 import '../../features/vehiculos/presentation/nuevo_vehiculo_screen.dart';
 import '../../features/vehiculos/presentation/nuevo_vehiculo_view_model.dart';
+import '../../features/vehiculos/presentation/vehiculo_activo.dart';
 import '../../features/vehiculos/presentation/vehiculos_screen.dart';
 import '../../features/vehiculos/presentation/vehiculos_view_model.dart';
 import 'rutas.dart';
@@ -78,9 +82,67 @@ GoRouter crearRouter(SesionViewModel sesion) {
         ),
       ),
       // ---- rutas protegidas (requieren sesión)
+      // Pantallas completas (encima de la barra de pestañas). Van antes de las
+      // pestañas para que /vehiculos/nuevo y /vehiculos/:id se abran desde
+      // cualquier pestaña (Inicio o Vehículos).
+      GoRoute(
+        path: Rutas.nuevoVehiculo,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (c) => NuevoVehiculoViewModel(c.read<VehiculosRepository>()),
+          child: const NuevoVehiculoScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '${Rutas.vehiculos}/:id',
+        // Un id que no es número vuelve a la lista.
+        redirect: (context, state) => _idDe(state) == null ? Rutas.vehiculos : null,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (c) => DetalleVehiculoViewModel(
+            vehiculoId: _idDe(state)!,
+            vehiculos: c.read<VehiculosRepository>(),
+            piezas: c.read<PiezasRepository>(),
+            mantenimientos: c.read<MantenimientosRepository>(),
+            calcularEstado: c.read<CalcularEstadoPiezas>(),
+            actualizarKilometraje: c.read<ActualizarKilometraje>(),
+          ),
+          child: const DetalleVehiculoScreen(),
+        ),
+        routes: [
+          GoRoute(
+            path: 'registrar',
+            builder: (context, state) => ChangeNotifierProvider(
+              create: (c) => RegistrarMantenimientoViewModel(
+                vehiculoId: _idDe(state)!,
+                piezaIdInicial: int.tryParse(state.uri.queryParameters['pieza'] ?? ''),
+                vehiculos: c.read<VehiculosRepository>(),
+                piezas: c.read<PiezasRepository>(),
+                registrar: c.read<RegistrarMantenimiento>(),
+              ),
+              child: const RegistrarMantenimientoScreen(),
+            ),
+          ),
+        ],
+      ),
+      // Pestañas, como en la app nativa: Inicio, Vehículos y Ajustes.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navegacion) => InicioShell(navegacion: navegacion),
         branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Rutas.inicio,
+              builder: (context, state) => ChangeNotifierProvider(
+                create: (c) => InicioViewModel(
+                  vehiculos: c.read<VehiculosRepository>(),
+                  piezas: c.read<PiezasRepository>(),
+                  mantenimientos: c.read<MantenimientosRepository>(),
+                  calcularEstado: c.read<CalcularEstadoPiezas>(),
+                  actualizarKilometraje: c.read<ActualizarKilometraje>(),
+                  activo: c.read<VehiculoActivo>(),
+                ),
+                child: const InicioScreen(),
+              ),
+            ),
+          ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: Rutas.vehiculos,
@@ -88,63 +150,29 @@ GoRouter crearRouter(SesionViewModel sesion) {
                 create: (c) => VehiculosViewModel(
                   c.read<VehiculosRepository>(),
                   c.read<ActualizarKilometraje>(),
+                  piezas: c.read<PiezasRepository>(),
+                  mantenimientos: c.read<MantenimientosRepository>(),
+                  calcularEstado: c.read<CalcularEstadoPiezas>(),
+                  activo: c.read<VehiculoActivo>(),
                 ),
                 child: const VehiculosScreen(),
               ),
-              routes: [
-                GoRoute(
-                  path: 'nuevo',
-                  // Se abre encima de la barra de pestañas.
-                  parentNavigatorKey: _navegadorRaiz,
-                  builder: (context, state) => ChangeNotifierProvider(
-                    create: (c) => NuevoVehiculoViewModel(c.read<VehiculosRepository>()),
-                    child: const NuevoVehiculoScreen(),
-                  ),
-                ),
-                GoRoute(
-                  path: ':id',
-                  parentNavigatorKey: _navegadorRaiz,
-                  // Un id que no es número vuelve a la lista.
-                  redirect: (context, state) =>
-                      _idDe(state) == null ? Rutas.vehiculos : null,
-                  builder: (context, state) => ChangeNotifierProvider(
-                    create: (c) => DetalleVehiculoViewModel(
-                      vehiculoId: _idDe(state)!,
-                      vehiculos: c.read<VehiculosRepository>(),
-                      piezas: c.read<PiezasRepository>(),
-                      mantenimientos: c.read<MantenimientosRepository>(),
-                      calcularEstado: c.read<CalcularEstadoPiezas>(),
-                      actualizarKilometraje: c.read<ActualizarKilometraje>(),
-                    ),
-                    child: const DetalleVehiculoScreen(),
-                  ),
-                  routes: [
-                    GoRoute(
-                      path: 'registrar',
-                      parentNavigatorKey: _navegadorRaiz,
-                      builder: (context, state) => ChangeNotifierProvider(
-                        create: (c) => RegistrarMantenimientoViewModel(
-                          vehiculoId: _idDe(state)!,
-                          piezaIdInicial: int.tryParse(state.uri.queryParameters['pieza'] ?? ''),
-                          vehiculos: c.read<VehiculosRepository>(),
-                          piezas: c.read<PiezasRepository>(),
-                          registrar: c.read<RegistrarMantenimiento>(),
-                        ),
-                        child: const RegistrarMantenimientoScreen(),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
-              path: Rutas.piezas,
-              builder: (context, state) => ChangeNotifierProvider(
-                create: (c) => PiezasViewModel(c.read<PiezasRepository>()),
-                child: const PiezasScreen(),
-              ),
+              path: Rutas.ajustes,
+              builder: (context, state) => const AjustesScreen(),
+              routes: [
+                // Catálogo de piezas (entidad maestra 1): /ajustes/piezas
+                GoRoute(
+                  path: 'piezas',
+                  builder: (context, state) => ChangeNotifierProvider(
+                    create: (c) => PiezasViewModel(c.read<PiezasRepository>()),
+                    child: const PiezasScreen(),
+                  ),
+                ),
+              ],
             ),
           ]),
         ],
