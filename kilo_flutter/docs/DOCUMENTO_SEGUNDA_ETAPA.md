@@ -172,6 +172,13 @@ Flutter 3.47 · Dart 3.13 · Visual Studio Code · emulador Android · Git y Git
 1. Sign up y Sign in.
 2. Mis vehículos y Catálogo de piezas (las dos maestras).
 3. Registrar mantenimiento → aparece en el historial al volver a consultar.
+
+    ![Registrar mantenimiento](capturas/flutter_01.png)
+
+    ![Registrar mantenimiento](capturas/flutter_02.png)
+
+    ![Historial actualizado](capturas/flutter_03.png)
+    
 4. La fila nueva en la tabla `mantenimientos` del panel de Supabase.
 5. Modo avión: error de red con el botón Reintentar.
 6. Pantalla en horizontal (diseño adaptable).
