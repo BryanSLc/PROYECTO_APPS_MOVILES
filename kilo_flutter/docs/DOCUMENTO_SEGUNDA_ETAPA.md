@@ -167,7 +167,7 @@ Flutter 3.47 · Dart 3.13 · Visual Studio Code · emulador Android · Git y Git
   para lectores de pantalla. Verificado con `androidTapTargetGuideline` y
   `labeledTapTargetGuideline`.
 
-## 11. Evidencias (pegar capturas)
+## 11. Evidencias 
 
 1. Sign up y Sign in.
 2. Mis vehículos y Catálogo de piezas (las dos maestras).
@@ -180,6 +180,19 @@ Flutter 3.47 · Dart 3.13 · Visual Studio Code · emulador Android · Git y Git
     ![Historial actualizado](capturas/flutter_03.png)
     
 4. La fila nueva en la tabla `mantenimientos` del panel de Supabase.
+
+    ![Tablas en Supabase](capturas/flutter_04.png)
+
 5. Modo avión: error de red con el botón Reintentar.
+
+    ![Inicio sin conexión](capturas/flutter_05.jpg)
+
+    ![Sign in sin conexión](capturas/flutter_05b.jpg)
+
 6. Pantalla en horizontal (diseño adaptable).
+
+    ![Inicio en horizontal](capturas/flutter_06.jpeg)
+
 7. Resultado de `flutter test`.
+
+    ![Resultado de flutter test](capturas/flutter_07.png)
