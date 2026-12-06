@@ -167,7 +167,7 @@ Flutter 3.47 · Dart 3.13 · Visual Studio Code · emulador Android · Git y Git
   para lectores de pantalla. Verificado con `androidTapTargetGuideline` y
   `labeledTapTargetGuideline`.
 
-## 11. Evidencias (pegar capturas)
+## 11. Evidencias 
 
 1. Sign up y Sign in.
 2. Mis vehículos y Catálogo de piezas (las dos maestras).
